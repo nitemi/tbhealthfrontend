@@ -115,7 +115,7 @@ const Contact = () => {
                                             required
                                         ></textarea>
                                     </div>
-                                    <Button text="Send Message" textcolor="black" className="w-full" type="submit" />
+                                    <Button text="Send Message" className="w-full" type="submit" />
                                 </form>
                             )}
                         </div>
