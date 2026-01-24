@@ -2,6 +2,23 @@
 @tailwind components;
 @tailwind utilities;
 
+html {
+  font-size: 16px;
+  /* Base font size */
+}
+
 body {
-  font-family: 'Inter', sans-serif; /* Recommended font */
+  font-family: 'Inter', sans-serif;
+  font-size: 1rem;
+  /* 16px */
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Ensure proper box-sizing */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
