@@ -8,6 +8,7 @@ const HospitalDashboard = () => {
     const [summary, setSummary] = useState(null);
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [chatOpen, setChatOpen] = useState(false);
 
     useEffect(() => {
         const fetchDashboardData = async () => {
@@ -17,8 +18,15 @@ const HospitalDashboard = () => {
                 setUser(userData);
 
                 // Fetch dashboard summary
-                const summaryData = await dashboardService.getSummary();
-                setSummary(summaryData);
+                const [summaryData, activities] = await Promise.all([
+                    dashboardService.getSummary(),
+                    dashboardService.getActivity()
+                ]);
+
+                setSummary({
+                    ...summaryData,
+                    recentActivity: activities
+                });
             } catch (error) {
                 console.error('Error fetching dashboard data:', error);
                 // Fallback for demo if API fails or returns no data
@@ -135,31 +143,31 @@ const HospitalDashboard = () => {
                             <h3 className="text-lg font-bold text-gray-900">Recent Activity</h3>
                             <p className="text-sm text-gray-500 font-medium tracking-tight">Real-time updates from your hospital</p>
                         </div>
-                        <button className="text-brandGreen text-sm font-bold hover:underline">View All</button>
+                        <Link to="/dashboard/payments" className="text-brandGreen text-sm font-bold hover:underline">View All</Link>
                     </div>
 
                     <div className="space-y-8">
                         {(summary?.recentActivity || []).map((activity, index) => (
                             <div key={index} className="flex items-start gap-5 group">
-                                <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 transition-transform group-hover:scale-110 ${
-                                    activity.type === 'payment' ? 'bg-[#Eafbf6] text-brandGreen' :
-                                    activity.type === 'patient' ? 'bg-blue-50 text-blue-500' :
-                                    activity.type === 'failed' ? 'bg-red-50 text-red-500' : 'bg-orange-50 text-orange-500'
-                                }`}>
-                                   {activity.type === 'payment' && <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>}
-                                   {activity.type === 'patient' && <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>}
-                                   {activity.type === 'failed' && <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>}
-                                   {activity.type === 'invoice' && <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>}
+                                <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 transition-transform group-hover:scale-110 ${activity.type === 'payment' || activity.type === 'collection' ? 'bg-[#Eafbf6] text-brandGreen' :
+                                        activity.type === 'patient' || activity.type === 'mandate' ? 'bg-blue-50 text-blue-500' :
+                                            activity.status === 'failed' || activity.type === 'failed' ? 'bg-red-50 text-red-500' : 'bg-orange-50 text-orange-500'
+                                    }`}>
+                                    {(activity.type === 'payment' || activity.type === 'collection') && <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>}
+                                    {activity.type === 'patient' && <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>}
+                                    {activity.type === 'mandate' && <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>}
+                                    {(activity.status === 'failed' || activity.type === 'failed') && <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>}
+                                    {activity.type === 'invoice' && <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>}
                                 </div>
                                 <div className="flex-grow border-b border-gray-50 pb-5 group-last:border-none">
                                     <div className="flex justify-between items-center mb-1">
-                                        <h4 className="text-[#1E293B] font-bold">{activity.title}</h4>
+                                        <h4 className="text-[#1E293B] font-bold">{activity.title || activity.description}</h4>
                                         <div className="text-right">
-                                            {activity.amount && <span className={`font-extrabold ${activity.type === 'failed' ? 'text-red-500' : 'text-[#1E293B]'}`}>₦{activity.amount.toLocaleString()}</span>}
-                                            <p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">{activity.time}</p>
+                                            {activity.amount && <span className={`font-extrabold ${activity.status === 'failed' || activity.type === 'failed' ? 'text-red-500' : 'text-[#1E293B]'}`}>₦{activity.amount.toLocaleString()}</span>}
+                                            <p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">{activity.time || new Date(activity.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
                                         </div>
                                     </div>
-                                    <p className="text-sm text-gray-500 font-medium">{activity.subtitle}</p>
+                                    <p className="text-sm text-gray-500 font-medium">{activity.subtitle || activity.description}</p>
                                 </div>
                             </div>
                         ))}
@@ -243,12 +251,58 @@ const HospitalDashboard = () => {
                         <div className="relative z-10">
                             <h4 className="text-xl font-bold mb-2">Need Help?</h4>
                             <p className="text-gray-400 text-sm mb-6 font-medium">Our support team is available 24/7 to assist you with any issues.</p>
-                            <button className="bg-[#0D9488] text-white px-6 py-3 rounded-xl font-bold text-sm hover:bg-[#0F766E] transition-colors">Contact Support</button>
+                            <button
+                                onClick={() => setChatOpen(true)}
+                                className="inline-block bg-[#0D9488] text-white px-6 py-3 rounded-xl font-bold text-sm hover:bg-[#0F766E] transition-colors">
+                                Chat with Support
+                            </button>
                         </div>
-                        <svg className="absolute top-0 right-0 opacity-10" width="120" height="120" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/></svg>
+                        <svg className="absolute top-0 right-0 opacity-10" width="120" height="120" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z" /></svg>
                     </div>
                 </div>
             </div>
+
+            {/* Chat Widget */}
+            {chatOpen && (
+                <div className="fixed bottom-6 left-6 z-50 w-full max-w-[380px] h-[500px] animate-in slide-in-from-left-4 duration-300">
+                    <div className="bg-white w-full h-full rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-gray-200">
+                        {/* Chat Header */}
+                        <div className="bg-[#1E293B] p-4 flex justify-between items-center text-white">
+                            <div className="flex items-center gap-3">
+                                <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse"></div>
+                                <h3 className="font-bold">Support Chat</h3>
+                            </div>
+                            <button onClick={() => setChatOpen(false)} className="text-gray-400 hover:text-white">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                            </button>
+                        </div>
+
+                        {/* Chat Body */}
+                        <div className="flex-grow p-4 bg-gray-50 overflow-y-auto space-y-4">
+                            <div className="flex gap-3">
+                                <div className="w-8 h-8 rounded-full bg-brandGreen flex items-center justify-center text-white text-xs font-bold">TB</div>
+                                <div className="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm text-sm text-gray-700 max-w-[80%]">
+                                    Hello! How can we help you today?
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Chat Input */}
+                        <div className="p-4 bg-white border-t border-gray-100">
+                            <div className="flex gap-2">
+                                <input
+                                    type="text"
+                                    placeholder="Type your message..."
+                                    className="flex-grow px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-brandGreen text-sm"
+                                />
+                                <button className="bg-brandGreen text-white p-2 rounded-lg hover:bg-opacity-90">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
         </DashboardLayout>
     );
 };

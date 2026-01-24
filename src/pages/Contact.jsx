@@ -44,7 +44,7 @@ const Contact = () => {
                                     </div>
                                     <div>
                                         <h3 className="font-bold text-gray-900">Phone</h3>
-                                        <p className="text-gray-600">02018881106</p>
+                                        <p className="text-gray-600">08076506378</p>
                                     </div>
                                 </div>
 
@@ -54,7 +54,7 @@ const Contact = () => {
                                     </div>
                                     <div>
                                         <h3 className="font-bold text-gray-900">Email</h3>
-                                        <p className="text-gray-600">support@tbhealthpay.com</p>
+                                        <p className="text-gray-600">tbhealthpay@gmail.com</p>
                                     </div>
                                 </div>
 
@@ -115,7 +115,7 @@ const Contact = () => {
                                             required
                                         ></textarea>
                                     </div>
-                                    <Button text="Send Message" className="w-full" type="submit" />
+                                    <Button text="Send Message" textcolor="black" className="w-full" type="submit" />
                                 </form>
                             )}
                         </div>

@@ -8,10 +8,10 @@ const HospitalRegistration = () => {
     const navigate = useNavigate();
     const [formData, setFormData] = useState({
         hospitalName: '',
-        address: '',
-        email: '',
-        phoneNumber: '',
-        password: ''
+        hospitalAddress: '',
+        hospitalPhone: '',
+        adminEmail: '',
+        adminPassword: ''
     });
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
@@ -26,8 +26,14 @@ const HospitalRegistration = () => {
         setLoading(true);
         setError('');
         try {
-            await authService.register(formData);
-            navigate('/login');
+            const response = await authService.hospitalSetup(formData);
+            // Redirect to email verification page with success message
+            navigate('/verify-email', {
+                state: {
+                    email: formData.adminEmail,
+                    message: 'Registration successful! Please check your email to verify your account.'
+                }
+            });
         } catch (err) {
             setError(err.response?.data?.message || 'Registration failed. Please try again.');
         } finally {
@@ -117,11 +123,11 @@ const HospitalRegistration = () => {
                         />
 
                         <InputField
-                            label="Address"
-                            name="address"
+                            label="Hospital Address"
+                            name="hospitalAddress"
                             type="text"
                             placeholder="123, Hospital Road, Lagos"
-                            value={formData.address}
+                            value={formData.hospitalAddress}
                             onChange={handleChange}
                             required
                             icon={
@@ -133,11 +139,11 @@ const HospitalRegistration = () => {
                         />
 
                         <InputField
-                            label="Email Address"
-                            name="email"
+                            label="Admin Email Address"
+                            name="adminEmail"
                             type="email"
-                            placeholder="you@gmail.com"
-                            value={formData.email}
+                            placeholder="admin@hospital.com"
+                            value={formData.adminEmail}
                             onChange={handleChange}
                             required
                             icon={
@@ -149,11 +155,11 @@ const HospitalRegistration = () => {
                         />
 
                         <InputField
-                            label="Phone Number"
-                            name="phoneNumber"
+                            label="Hospital Phone Number"
+                            name="hospitalPhone"
                             type="tel"
                             placeholder="09012345678"
-                            value={formData.phoneNumber}
+                            value={formData.hospitalPhone}
                             onChange={handleChange}
                             required
                             icon={
@@ -164,11 +170,11 @@ const HospitalRegistration = () => {
                         />
 
                         <InputField
-                            label="Password"
-                            name="password"
+                            label="Admin Password"
+                            name="adminPassword"
                             type="password"
                             placeholder="••••••••"
-                            value={formData.password}
+                            value={formData.adminPassword}
                             onChange={handleChange}
                             required
                             icon={

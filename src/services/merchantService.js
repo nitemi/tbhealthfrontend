@@ -9,6 +9,18 @@ const merchantService = {
     getMerchantStatus: async () => {
         const response = await api.get('/merchant/status');
         return response.data;
+    },
+
+    // Get merchant billing rules
+    getRules: async () => {
+        const response = await api.get('/merchant/rules');
+        return response.data;
+    },
+
+    // Update merchant billing rules
+    updateRules: async (rulesData) => {
+        const response = await api.put('/merchant/rules', rulesData);
+        return response.data;
     }
 };
 

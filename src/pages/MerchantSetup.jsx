@@ -12,6 +12,7 @@ const MerchantSetup = () => {
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
+    const [editingRules, setEditingRules] = useState(false);
 
     const [formData, setFormData] = useState({
         businessName: '',
@@ -21,6 +22,25 @@ const MerchantSetup = () => {
         taxId: '',
         address: ''
     });
+
+    const [billingRules, setBillingRules] = useState({
+        currency: 'NGN',
+        vatRate: 7.5,
+        installmentEligibility: 'All Patients', // 'All Patients' or 'Returning Patients Only'
+        minInstallmentAmount: 50000,
+        maxInstallments: 6
+    });
+
+    const handleRuleChange = (e) => {
+        const { name, value } = e.target;
+        setBillingRules(prev => ({ ...prev, [name]: value }));
+    };
+
+    const saveRules = () => {
+        setEditingRules(false);
+        setSuccess('Billing rules updated successfully!');
+        // In a real app, call an API here
+    };
 
     useEffect(() => {
         fetchStatus();
@@ -203,6 +223,99 @@ const MerchantSetup = () => {
                         </div>
                     </div>
                 )}
+
+                {/* Billing Rules Section */}
+                <div className="mt-8 bg-white p-8 rounded-xl shadow-sm border border-gray-100">
+                    <div className="flex justify-between items-center mb-6">
+                        <div>
+                            <h3 className="text-lg font-bold text-gray-800">Billing & Installment Rules</h3>
+                            <p className="text-gray-500 text-sm">Configure how payments and installment plans work.</p>
+                        </div>
+                        <button
+                            onClick={() => setEditingRules(!editingRules)}
+                            className="text-brandGreen text-sm font-bold hover:underline">
+                            {editingRules ? 'Cancel' : 'Edit Rules'}
+                        </button>
+                    </div>
+
+                    {editingRules ? (
+                        <div className="space-y-6 animate-in fade-in duration-300">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">Installment Eligibility</label>
+                                    <select
+                                        name="installmentEligibility"
+                                        value={billingRules.installmentEligibility}
+                                        onChange={handleRuleChange}
+                                        className="w-full px-4 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-1 focus:ring-brandGreen bg-white"
+                                    >
+                                        <option value="All Patients">All Patients</option>
+                                        <option value="Returning Patients Only">Returning Patients Only</option>
+                                    </select>
+                                    <p className="text-[10px] text-gray-400 mt-1 font-medium">Who is allowed to pay in installments?</p>
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">Min. Bill for Installments (₦)</label>
+                                    <input
+                                        type="number"
+                                        name="minInstallmentAmount"
+                                        value={billingRules.minInstallmentAmount}
+                                        onChange={handleRuleChange}
+                                        className="w-full px-4 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-1 focus:ring-brandGreen"
+                                    />
+                                    <p className="text-[10px] text-gray-400 mt-1 font-medium">Minimum invoice amount to allow installment plans.</p>
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">VAT / Tax Rate (%)</label>
+                                    <input
+                                        type="number"
+                                        name="vatRate"
+                                        step="0.1"
+                                        value={billingRules.vatRate}
+                                        onChange={handleRuleChange}
+                                        className="w-full px-4 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-1 focus:ring-brandGreen"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">Max Installments Allowed</label>
+                                    <input
+                                        type="number"
+                                        name="maxInstallments"
+                                        value={billingRules.maxInstallments}
+                                        onChange={handleRuleChange}
+                                        className="w-full px-4 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-1 focus:ring-brandGreen"
+                                    />
+                                </div>
+                            </div>
+                            <div className="flex justify-end pt-4">
+                                <button
+                                    onClick={saveRules}
+                                    className="bg-brandGreen text-white px-6 py-2 rounded-lg font-bold text-sm hover:opacity-90 transition-all">
+                                    Save Rule Changes
+                                </button>
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                            <div className="p-4 bg-gray-50 rounded-lg border border-gray-100">
+                                <p className="text-xs text-gray-500 uppercase font-bold mb-1">Eligibility</p>
+                                <p className="text-sm font-bold text-gray-900">{billingRules.installmentEligibility}</p>
+                            </div>
+                            <div className="p-4 bg-gray-50 rounded-lg border border-gray-100">
+                                <p className="text-xs text-gray-500 uppercase font-bold mb-1">Min. Amount</p>
+                                <p className="text-sm font-bold text-gray-900">₦{billingRules.minInstallmentAmount.toLocaleString()}</p>
+                            </div>
+                            <div className="p-4 bg-gray-50 rounded-lg border border-gray-100">
+                                <p className="text-xs text-gray-500 uppercase font-bold mb-1">VAT Rate</p>
+                                <p className="text-sm font-bold text-gray-900">{billingRules.vatRate}%</p>
+                            </div>
+                            <div className="p-4 bg-gray-50 rounded-lg border border-gray-100">
+                                <p className="text-xs text-gray-500 uppercase font-bold mb-1">Max Months</p>
+                                <p className="text-sm font-bold text-gray-900">{billingRules.maxInstallments} Months</p>
+                            </div>
+                        </div>
+                    )}
+                </div>
             </div>
         </DashboardLayout>
     );

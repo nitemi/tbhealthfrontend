@@ -86,7 +86,7 @@ const AboutUs = () => {
                                     className="relative w-72 h-80 object-cover rounded-[3rem] shadow-lg grayscale group-hover:grayscale-0 transition-all duration-500"
                                 />
                             </div>
-                            <h3 className="text-2xl font-bold text-gray-900">Chioma Okonkwo</h3>
+                            <h3 className="text-2xl font-bold text-gray-900">OluwaToyin Tayo</h3>
                             <p className="text-brandGreen font-semibold uppercase tracking-widest text-sm mt-2">Chief Executive Officer</p>
                             <p className="text-gray-500 mt-4 max-w-xs mx-auto text-sm leading-relaxed">
                                 A visionary leader with over 15 years of experience in HealthTech and Fintech.
@@ -102,7 +102,7 @@ const AboutUs = () => {
                                     className="relative w-72 h-80 object-cover rounded-[3rem] shadow-lg grayscale group-hover:grayscale-0 transition-all duration-500"
                                 />
                             </div>
-                            <h3 className="text-2xl font-bold text-gray-900">Dr. Babajide Williams</h3>
+                            <h3 className="text-2xl font-bold text-gray-900">Dr. Blessing Aguda</h3>
                             <p className="text-brandGreen font-semibold uppercase tracking-widest text-sm mt-2">Chief Technology Officer</p>
                             <p className="text-gray-500 mt-4 max-w-xs mx-auto text-sm leading-relaxed">
                                 An expert in secure architecting and AI-driven medical reconciliation systems.

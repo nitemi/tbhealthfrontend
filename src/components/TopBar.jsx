@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 
 const TopBar = () => {
     return (
@@ -29,9 +30,11 @@ const TopBar = () => {
                 </button>
 
                 <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-[#Eafbf6] flex items-center justify-center text-brandGreen font-bold border border-green-100 cursor-pointer text-sm">
-                        CSH
-                    </div>
+                    <Link to="/dashboard/settings">
+                        <div className="w-10 h-10 rounded-full bg-[#Eafbf6] flex items-center justify-center text-brandGreen font-bold border border-green-100 cursor-pointer text-sm">
+                            CSH
+                        </div>
+                    </Link>
                 </div>
             </div>
         </header>

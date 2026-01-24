@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import DashboardLayout from '../components/DashboardLayout';
 import InputField from '../components/InputField';
 import Button from '../components/Button';
 
 const AddNewPatient = () => {
+    const navigate = useNavigate();
     const [formData, setFormData] = useState({
         firstName: '',
         lastName: '',
@@ -109,7 +111,12 @@ const AddNewPatient = () => {
                         </div>
 
                         <div className="pt-4 flex items-center justify-end gap-4">
-                            <button type="button" className="text-gray-500 font-medium hover:text-gray-700">Cancel</button>
+                            <button
+                                type="button"
+                                onClick={() => navigate(-1)}
+                                className="px-6 py-2.5 rounded-lg text-sm font-bold text-gray-500 hover:bg-gray-50 transition-colors">
+                                Cancel
+                            </button>
                             <Button text="Register Patient" />
                         </div>
                     </form>

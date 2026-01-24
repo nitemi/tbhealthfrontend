@@ -5,30 +5,61 @@ import paymentService from '../services/paymentService';
 const Payments = () => {
     const [transactions, setTransactions] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [openActionId, setOpenActionId] = useState(null);
+
+    const fetchTransactions = async () => {
+        setLoading(true);
+        try {
+            const data = await paymentService.getPayments();
+            if (data && data.length > 0) {
+                setTransactions(data);
+            } else {
+                // Fallback mock data
+                setTransactions([
+                    { id: 'TXN-001', date: '21 Jan 2026, 10:45 AM', patient: 'Emeka Okonkwo', amount: 15000, method: 'Card (Verve)', status: 'Successful', ref: 'REF123456789' },
+                    { id: 'TXN-002', date: '21 Jan 2026, 09:30 AM', patient: 'Anonymous', amount: 5000, method: 'Cash', status: 'Successful', ref: 'REF987654321' },
+                    { id: 'TXN-003', date: '20 Jan 2026, 04:15 PM', patient: 'David Johnson', amount: 2500, method: 'Transfer', status: 'Failed', ref: 'REF456123789' },
+                ]);
+            }
+        } catch (err) {
+            console.error('Error fetching transactions:', err);
+        } finally {
+            setLoading(false);
+        }
+    };
 
     useEffect(() => {
-        const fetchTransactions = async () => {
-            try {
-                const data = await paymentService.getPayments();
-                if (data && data.length > 0) {
-                    setTransactions(data);
-                } else {
-                    // Fallback mock data
-                    setTransactions([
-                        { id: 'TXN-001', date: '21 Jan 2026, 10:45 AM', patient: 'Emeka Okonkwo', amount: 15000, method: 'Card (Verve)', status: 'Successful', ref: 'REF123456789' },
-                        { id: 'TXN-002', date: '21 Jan 2026, 09:30 AM', patient: 'Anonymous', amount: 5000, method: 'Cash', status: 'Successful', ref: 'REF987654321' },
-                        { id: 'TXN-003', date: '20 Jan 2026, 04:15 PM', patient: 'David Johnson', amount: 2500, method: 'Transfer', status: 'Failed', ref: 'REF456123789' },
-                    ]);
-                }
-            } catch (err) {
-                console.error('Error fetching transactions:', err);
-            } finally {
-                setLoading(false);
-            }
-        };
-
         fetchTransactions();
     }, []);
+
+    const downloadCSV = () => {
+        if (!transactions || transactions.length === 0) return;
+
+        const headers = ["Transaction Ref", "Date", "Payer", "Amount", "Method", "Status"];
+        const csvContent = [
+            headers.join(','),
+            ...transactions.map(txn => {
+                const row = [
+                    txn.ref || txn.id,
+                    txn.date || 'Today',
+                    txn.patientName || txn.patient,
+                    txn.amount,
+                    txn.method || 'Transfer',
+                    txn.status
+                ];
+                return row.join(',');
+            })
+        ].join('\n');
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('button'); // Using button as anchor isn't strictly necessary but DOM element creation is key
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'transactions.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+    };
 
     return (
         <DashboardLayout>
@@ -38,8 +69,8 @@ const Payments = () => {
                     <p className="text-gray-500 text-sm mt-1">Real-time transaction history.</p>
                 </div>
                 <div className="flex gap-2">
-                    <button className="px-4 py-2 border border-gray-200 rounded-lg text-sm bg-white hover:bg-gray-50 text-gray-600">Download CSV</button>
-                    <button className="px-4 py-2 bg-brandGreen text-white rounded-lg text-sm hover:bg-opacity-90">Refresh</button>
+                    <button onClick={downloadCSV} className="px-4 py-2 border border-gray-200 rounded-lg text-sm bg-white hover:bg-gray-50 text-gray-600">Download CSV</button>
+                    <button onClick={fetchTransactions} className="px-4 py-2 bg-brandGreen text-white rounded-lg text-sm hover:bg-opacity-90">Refresh</button>
                 </div>
             </div>
 
@@ -91,8 +122,35 @@ const Payments = () => {
                                                     }`}>{txn.status}</span>
                                             </div>
                                         </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-right">
-                                            <button className="text-gray-400 font-bold hover:text-brandGreen text-xs">VIEW RECEIPT</button>
+                                        <td className="px-6 py-4 whitespace-nowrap text-right relative">
+                                            <button
+                                                onClick={() => setOpenActionId(openActionId === txn.id ? null : txn.id)}
+                                                className="text-gray-400 font-bold hover:text-brandGreen text-xs p-1">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                                    <circle cx="12" cy="12" r="1"></circle>
+                                                    <circle cx="19" cy="12" r="1"></circle>
+                                                    <circle cx="5" cy="12" r="1"></circle>
+                                                </svg>
+                                            </button>
+                                            {openActionId === txn.id && (
+                                                <>
+                                                    <div className="fixed inset-0 z-10" onClick={() => setOpenActionId(null)}></div>
+                                                    <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg border border-gray-100 z-20 overflow-hidden text-left">
+                                                        <button
+                                                            onClick={() => alert(`Viewing details for ${txn.ref || txn.id}`)}
+                                                            className="w-full px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 flex items-center gap-2">
+                                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                                            View Details
+                                                        </button>
+                                                        <button
+                                                            onClick={() => window.print()}
+                                                            className="w-full px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 flex items-center gap-2">
+                                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                                                            Download Receipt
+                                                        </button>
+                                                    </div>
+                                                </>
+                                            )}
                                         </td>
                                     </tr>
                                 ))}
