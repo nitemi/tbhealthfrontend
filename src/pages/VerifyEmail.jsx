@@ -9,7 +9,7 @@ const VerifyEmail = () => {
     const email = location.state?.email || '';
     const successMessage = location.state?.message || '';
 
-    const [verificationCode, setVerificationCode] = useState('');
+    const [verificationToken, setVerificationToken] = useState('');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [success, setSuccess] = useState(successMessage);
@@ -23,14 +23,14 @@ const VerifyEmail = () => {
         try {
             await authService.confirmEmail({
                 email,
-                token: verificationCode
+                token: verificationToken
             });
             setSuccess('Email verified successfully! Redirecting to login...');
             setTimeout(() => {
                 navigate('/login');
             }, 2000);
         } catch (err) {
-            setError(err.response?.data?.message || 'Verification failed. Please check your code and try again.');
+            setError(err.response?.data?.message || 'Verification failed. Please check your token and try again.');
         } finally {
             setLoading(false);
         }
@@ -44,9 +44,9 @@ const VerifyEmail = () => {
         try {
             // You may need to implement a resend endpoint in your authService
             // await authService.resendVerificationEmail(email);
-            setSuccess('Verification code resent! Please check your email.');
+            setSuccess('Verification token resent! Please check your email.');
         } catch (err) {
-            setError(err.response?.data?.message || 'Failed to resend code. Please try again.');
+            setError(err.response?.data?.message || 'Failed to resend token. Please try again.');
         } finally {
             setLoading(false);
         }
@@ -77,19 +77,19 @@ const VerifyEmail = () => {
                 </Link>
 
                 <div className="z-10 max-w-lg">
-                    <h1 className="text-4xl font-bold mb-6 leading-tight">
+                    <h1 className="text-4xl font-bold mb-6 leading-tight text-white">
                         Almost There!
                     </h1>
-                    <p className="text-lg opacity-90 mb-6 leading-relaxed font-light">
-                        We've sent a verification code to your email address. Please enter it below to activate your account.
+                    <p className="text-lg opacity-95 mb-6 leading-relaxed font-light text-white">
+                        We've sent a verification token to your email address. Please enter it below to activate your account.
                     </p>
-                    <div className="bg-white/10 backdrop-blur-sm rounded-xl p-5 border border-white/10">
-                        <p className="text-sm opacity-80 mb-2">Email sent to:</p>
-                        <p className="font-semibold text-lg">{email}</p>
+                    <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/20">
+                        <p className="text-sm opacity-90 mb-2 text-white">Email sent to:</p>
+                        <p className="font-bold text-xl text-white">{email}</p>
                     </div>
                 </div>
 
-                <div className="z-10 text-xs opacity-70">
+                <div className="z-10 text-xs opacity-80 font-medium text-white">
                     &copy; 2026 T&B HealthPay. All rights reserved.
                 </div>
             </div>
@@ -99,68 +99,78 @@ const VerifyEmail = () => {
                 <div className="w-full max-w-md mx-auto">
                     <button
                         onClick={() => navigate(-1)}
-                        className="flex items-center gap-2 mb-8 text-gray-500 hover:text-black transition-colors group"
+                        className="flex items-center gap-2 mb-10 text-gray-500 hover:text-black transition-colors group px-0"
                     >
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="group-hover:-translate-x-1 transition-transform">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="group-hover:-translate-x-1 transition-transform">
                             <path d="M15 18l-6-6 6-6" />
                         </svg>
-                        <span>Back</span>
+                        <span className="font-bold uppercase tracking-widest text-xs">Back</span>
                     </button>
 
-                    <div className="mb-8">
-                        <h2 className="text-3xl font-bold text-black mb-2">Verify Your Email</h2>
-                        <p className="text-gray-500 text-lg">Enter the verification code sent to your email</p>
+                    <div className="mb-10">
+                        <h2 className="text-4xl font-black text-gray-900 mb-3 tracking-tight">Verify Your Email</h2>
+                        <p className="text-gray-500 text-lg font-medium">Enter the verification token sent to your email</p>
                     </div>
 
-                    {error && <div className="bg-red-50 text-red-600 p-4 rounded-lg mb-6 text-sm font-medium border border-red-100">{error}</div>}
-                    {success && <div className="bg-green-50 text-green-600 p-4 rounded-lg mb-6 text-sm font-medium border border-green-100">{success}</div>}
+                    {error && <div className="bg-red-50 text-red-600 p-5 rounded-2xl mb-8 text-sm font-bold border border-red-100 flex items-center gap-3 animate-in slide-in-from-top-2 duration-300">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
+                        {error}
+                    </div>}
+                    {success && <div className="bg-green-50 text-green-700 p-5 rounded-2xl mb-8 text-sm font-bold border border-green-100 flex items-center gap-3 animate-in slide-in-from-top-2 duration-300">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></svg>
+                        {success}
+                    </div>}
 
-                    <form onSubmit={handleVerify}>
-                        <div className="mb-6">
-                            <label className="block text-sm font-medium text-gray-700 mb-2">
-                                Verification Code
+                    <form onSubmit={handleVerify} className="space-y-8">
+                        <div>
+                            <label className="block text-xs font-black uppercase tracking-widest text-gray-400 mb-4 ml-1">
+                                Verification Token
                             </label>
                             <input
                                 type="text"
-                                value={verificationCode}
-                                onChange={(e) => setVerificationCode(e.target.value)}
-                                placeholder="Enter 6-digit code"
+                                value={verificationToken}
+                                onChange={(e) => setVerificationToken(e.target.value)}
+                                placeholder="Enter your token"
                                 required
-                                className="w-full px-4 py-3.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#25A986] focus:border-transparent text-lg tracking-widest text-center"
-                                maxLength="6"
+                                className="w-full bg-white border-2 border-gray-100 px-6 py-5 rounded-2xl focus:outline-none focus:border-[#25A986] focus:ring-4 focus:ring-[#25A986]/10 text-gray-900 text-lg font-bold placeholder:text-gray-300 transition-all shadow-sm"
                             />
                         </div>
 
                         <button
                             type="submit"
                             disabled={loading}
-                            className={`w-full bg-[#25A986] text-white font-semibold py-3.5 rounded-lg shadow-md hover:bg-opacity-90 transition-all text-lg flex justify-center items-center ${loading ? 'opacity-70 cursor-not-allowed' : ''}`}
+                            className={`w-full bg-[#25A986] text-white font-black uppercase tracking-widest text-sm py-5 rounded-2xl shadow-xl shadow-[#25A986]/30 hover:scale-[1.02] active:scale-[0.98] transition-all flex justify-center items-center gap-3 ${loading ? 'opacity-70 cursor-not-allowed' : ''}`}
                         >
                             {loading ? (
                                 <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                 </svg>
-                            ) : 'Verify Email'}
+                            ) : (
+                                <>
+                                    <span>Verify Email Account</span>
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+                                </>
+                            )}
                         </button>
                     </form>
 
-                    <div className="mt-6 text-center">
-                        <p className="text-gray-600 text-sm mb-2">Didn't receive the code?</p>
+                    <div className="mt-12 text-center space-y-4">
+                        <p className="text-gray-400 text-sm font-medium">Didn't receive the token?</p>
                         <button
                             onClick={handleResendCode}
                             disabled={loading}
-                            className="text-[#25A986] font-semibold hover:underline disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="bg-gray-100 text-gray-900 px-8 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-gray-200 transition-colors disabled:opacity-50"
                         >
-                            Resend Code
+                            Resend Token
                         </button>
                     </div>
 
-                    <div className="mt-8 text-center">
-                        <p className="text-gray-600 text-sm">
+                    <div className="mt-12 pt-8 border-t border-gray-100 text-center">
+                        <p className="text-gray-500 text-sm font-medium">
                             Already verified?{' '}
-                            <Link to="/login" className="text-[#25A986] font-semibold hover:underline">
-                                Login here
+                            <Link to="/login" className="text-[#25A986] font-bold hover:underline">
+                                Login to your dashboard
                             </Link>
                         </p>
                     </div>
